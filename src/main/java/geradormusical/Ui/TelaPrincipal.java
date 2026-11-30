@@ -16,9 +16,11 @@ import javax.swing.SpinnerNumberModel;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
 import javax.swing.JTextField;
+import geradormusical.audio.EstadoReproducao;
 import geradormusical.controle.ControladorAplicacao;
 import javax.swing.JOptionPane;
 import javax.swing.SwingWorker;
+import javax.swing.Timer;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.text.ParseException;
@@ -31,6 +33,8 @@ import geradormusical.modelo.CatalogoInstrumentos;
 import java.nio.file.Files;
 
 public class TelaPrincipal {
+    private static final int INTERVALO_ATUALIZACAO_REPRODUCAO_MS = 200;
+
     private JFrame janela;
     private JTextArea AreaTexto;
     private SpinnerNumberModel modeloBpm;
@@ -47,6 +51,16 @@ public class TelaPrincipal {
     private JSpinner spinnerBpm;
     private JSpinner spinnerVolume;
     private JSpinner spinnerOitava;
+
+    private final JButton botaoExportar = new JButton("Exportar MIDI");
+    private final JButton botaoSalvar = new JButton("Salvar TXT");
+    private final JButton botaoAbrir = new JButton("Abrir TXT");
+    private final JButton botaoGerar = new JButton("Gerar música");
+    private final JButton botaoReproduzir = new JButton("Reproduzir");
+    private final JButton botaoPausar = new JButton("Pausar");
+    private final JButton botaoRetomar = new JButton("Retomar");
+    private final JButton botaoParar = new JButton("Parar");
+    private boolean ocupado;
 
     public TelaPrincipal(ControladorAplicacao controlador) {
         this.controlador = controlador;
@@ -194,15 +208,6 @@ public class TelaPrincipal {
         JPanel painelBotoes = new JPanel();
         painelBotoes.setOpaque(false);
 
-        JButton botaoExportar = new  JButton("Exportar MIDI");
-        JButton botaoSalvar = new JButton("Salvar TXT");
-        JButton botaoAbrir = new JButton("Abrir TXT");
-        JButton botaoGerar = new JButton("Gerar música");
-        JButton botaoReproduzir = new JButton("Reproduzir");
-        JButton botaoPausar = new JButton("Pausar");
-        JButton botaoRetomar = new JButton("Retomar");
-        JButton botaoParar = new JButton("Parar");
-
         painelBotoes.add(botaoSalvar);
         painelBotoes.add(botaoAbrir);
         painelBotoes.add(botaoGerar);
@@ -213,12 +218,6 @@ public class TelaPrincipal {
         painelBotoes.add(botaoExportar);
 
         painelPrincipal.add(painelBotoes, BorderLayout.SOUTH);
-
-        botaoReproduzir.setEnabled(false);
-        botaoPausar.setEnabled(false);
-        botaoRetomar.setEnabled(false);
-        botaoParar.setEnabled(false);
-        botaoExportar.setEnabled(false);
 
         botaoAbrir.addActionListener(evento -> {
         JFileChooser seletor = new JFileChooser();
@@ -231,8 +230,7 @@ public class TelaPrincipal {
         
         Path caminho = seletor.getSelectedFile().toPath();
 
-        botaoAbrir.setEnabled(false);
-        botaoSalvar.setEnabled(false);
+        definirOcupado(true);
         AreaTexto.setEditable(false);
         
 
@@ -258,9 +256,8 @@ public class TelaPrincipal {
                 mostrarErro(erro.getCause().getMessage());
             } 
             finally {
-            botaoAbrir.setEnabled(true);
-            botaoSalvar.setEnabled(true);
-            AreaTexto.setEditable(true);
+                AreaTexto.setEditable(true);
+                definirOcupado(false);
             
             }
         }
@@ -304,8 +301,7 @@ public class TelaPrincipal {
         final Path caminhoSalvar = destino;
         final String textoSalvar = AreaTexto.getText();
 
-        botaoSalvar.setEnabled(false);
-        botaoAbrir.setEnabled(false);
+        definirOcupado(true);
 
 
         SwingWorker<Void, Void> gravacao = new SwingWorker<>() {
@@ -329,8 +325,7 @@ public class TelaPrincipal {
                 mostrarErro(erro.getCause().getMessage());
             }
             finally {
-                botaoSalvar.setEnabled(true);
-                botaoAbrir.setEnabled(true);
+                definirOcupado(false);
             }
         }
         };
@@ -363,8 +358,7 @@ public class TelaPrincipal {
         }
 
         final Path caminhoMidi = destino;
-        botaoExportar.setEnabled(false);
-        botaoGerar.setEnabled(false);
+        definirOcupado(true);
 
         SwingWorker<Void, Void> exportacao = new SwingWorker<>() {
          @Override
@@ -387,8 +381,7 @@ public class TelaPrincipal {
                 mostrarErro(erro.getCause().getMessage());
             }
             finally {
-                botaoExportar.setEnabled(controlador.temGeracao());
-                botaoGerar.setEnabled(true);
+                definirOcupado(false);
             }
         }
     };
@@ -407,12 +400,7 @@ public class TelaPrincipal {
                 return;
             }
 
-            botaoGerar.setEnabled(false);
-            botaoReproduzir.setEnabled(false);
-            botaoPausar.setEnabled(false);
-            botaoRetomar.setEnabled(false);
-            botaoParar.setEnabled(false);
-            botaoExportar.setEnabled(false);
+            definirOcupado(true);
 
             SwingWorker<Void, Void> tarefa = new SwingWorker<>(){
                 @Override
@@ -436,14 +424,7 @@ public class TelaPrincipal {
                         mostrarErro(causa.getMessage());
                     } 
                     finally {
-                        botaoGerar.setEnabled(true);
-                        botaoSalvar.setEnabled(true);
-                        boolean temMusica = controlador.temGeracao();
-                        botaoReproduzir.setEnabled(temMusica);
-                        botaoPausar.setEnabled(temMusica);
-                        botaoRetomar.setEnabled(temMusica);
-                        botaoParar.setEnabled(temMusica);
-                        botaoExportar.setEnabled(temMusica);
+                        definirOcupado(false);
                     }
                 }
             };
@@ -456,12 +437,19 @@ public class TelaPrincipal {
     botaoRetomar.addActionListener(evento -> executarAcao(controlador::retomar));
     botaoParar.addActionListener(evento -> executarAcao(controlador::parar));
 
+        Timer timerReproducao = new Timer(INTERVALO_ATUALIZACAO_REPRODUCAO_MS,
+                evento -> atualizarBotoes());
+
         janela.addWindowListener(new WindowAdapter() {
             @Override
             public void windowClosing(WindowEvent evento) {
+                timerReproducao.stop();
                 controlador.encerrar();
             }
         });
+
+        atualizarBotoes();
+        timerReproducao.start();
     }
 
     private JPanel criarPainelAjuda() {
@@ -535,13 +523,42 @@ public class TelaPrincipal {
         janela.setVisible(true);
     }
 
+    private void definirOcupado(boolean ocupado) {
+        this.ocupado = ocupado;
+        atualizarBotoes();
+    }
+
+    private void atualizarBotoes() {
+        boolean livre = !ocupado;
+        boolean temGeracao = livre && controlador.temGeracao();
+
+        botaoAbrir.setEnabled(livre);
+        botaoSalvar.setEnabled(livre);
+        botaoGerar.setEnabled(livre);
+        botaoExportar.setEnabled(temGeracao);
+
+        EstadoReproducao estado = EstadoReproducao.VAZIO;
+        if (temGeracao) {
+            estado = controlador.obterEstadoReproducao();
+        }
+
+        botaoReproduzir.setEnabled(estado == EstadoReproducao.PRONTO
+                || estado == EstadoReproducao.FINALIZADO);
+        botaoPausar.setEnabled(estado == EstadoReproducao.REPRODUZINDO);
+        botaoRetomar.setEnabled(estado == EstadoReproducao.PAUSADO);
+        botaoParar.setEnabled(estado == EstadoReproducao.REPRODUZINDO
+                || estado == EstadoReproducao.PAUSADO);
+    }
+
     private void executarAcao(Runnable acao) {
         try {
             acao.run();
         } 
         catch (RuntimeException erro) {
             mostrarErro(erro.getMessage());
-        }   
+        } finally {
+            atualizarBotoes();
+        }
     }
 
     private void mostrarErro(String mensagem){
