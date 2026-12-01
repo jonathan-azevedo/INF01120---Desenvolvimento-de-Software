@@ -97,14 +97,11 @@ public class Musica {
     public long ObterDuracaoTotal(){
         long maior_duracao = 0;
     
-        // Percorre as vozes para calcular a duração de cada uma
         for (int voz = 0; voz < vozes.size();voz++){ 
 
-            // Seleciona a lista de eventos da voz atual para somar seus tempos
             List<EventoMusical> eventos = vozes.get(voz);
             long duracao_voz = 0;
             
-            // Percorre os eventos da voz selecionada para calcular a duração
             for(int i = 0; i < eventos.size();i++){
                 EventoMusical evento = eventos.get(i);
                 duracao_voz += evento.duracao();
