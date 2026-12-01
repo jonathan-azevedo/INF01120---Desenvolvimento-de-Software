@@ -35,6 +35,7 @@ public class TelaPrincipal {
     private final JFrame janela;
     private final JTextArea areaTexto = new JTextArea();
     private final PainelConfiguracao painelConfiguracao = new PainelConfiguracao();
+    private final SeletorArquivoUi seletorArquivo;
 
     private final JButton botaoExportar = new JButton("Exportar MIDI");
     private final JButton botaoSalvar = new JButton("Salvar TXT");
@@ -50,6 +51,7 @@ public class TelaPrincipal {
         this.controlador = controlador;
 
         janela = new JFrame("Gerador Musical");
+        seletorArquivo = new SeletorArquivoUi(janela);
         janela.setBounds(0, 0, 900, 600);
         janela.setLocationRelativeTo(null);
         janela.setMinimumSize(new Dimension(900, 600));
@@ -134,15 +136,10 @@ public class TelaPrincipal {
     }
 
     private void abrirTexto() {
-        JFileChooser seletor = new JFileChooser();
-        seletor.setDialogTitle("Abrir Texto Musical");
-        seletor.setFileFilter(new FileNameExtensionFilter("Arquivos de texto (.txt)", "txt"));
-
-        if (seletor.showOpenDialog(janela) != JFileChooser.APPROVE_OPTION) {
+        Path caminho = seletorArquivo.escolherTextoParaAbrir();
+        if (caminho == null) {
             return;
         }
-
-        Path caminho = seletor.getSelectedFile().toPath();
         definirOcupado(true);
         areaTexto.setEditable(false);
 
@@ -174,35 +171,17 @@ public class TelaPrincipal {
     }
 
     private void salvarTexto() {
-        JFileChooser seletor = new JFileChooser();
-        seletor.setDialogTitle("Salvar texto musical");
-        seletor.setFileFilter(new FileNameExtensionFilter("Arquivos de texto (*.txt)", "txt"));
-
-        if (seletor.showSaveDialog(janela) != JFileChooser.APPROVE_OPTION) {
+        Path destino = seletorArquivo.escolherDestinoTexto();
+        if (destino == null) {
             return;
         }
-
-        Path destino = seletor.getSelectedFile().toPath();
-        if (!destino.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".txt")) {
-            destino = destino.resolveSibling(destino.getFileName() + ".txt");
-        }
-
-        if (Files.exists(destino)) {
-            int resposta = JOptionPane.showConfirmDialog(janela, "Substituir o arquivo existente?",
-                    "Salvar TXT", JOptionPane.YES_NO_OPTION);
-            if (resposta != JOptionPane.YES_OPTION) {
-                return;
-            }
-        }
-
-        Path caminhoSalvar = destino;
         String textoSalvar = areaTexto.getText();
         definirOcupado(true);
 
         SwingWorker<Void, Void> gravacao = new SwingWorker<>() {
             @Override
             protected Void doInBackground() throws Exception {
-                controlador.salvarTexto(textoSalvar, caminhoSalvar);
+                controlador.salvarTexto(textoSalvar, destino);
                 return null;
             }
 
@@ -226,28 +205,10 @@ public class TelaPrincipal {
     }
 
     private void exportarMidi() {
-        JFileChooser seletor = new JFileChooser();
-        seletor.setDialogTitle("Exportar MIDI");
-        seletor.setFileFilter(new FileNameExtensionFilter("Arquivos MIDI (*.mid)", "mid"));
-
-        if (seletor.showSaveDialog(janela) != JFileChooser.APPROVE_OPTION) {
+        Path caminhoMidi = seletorArquivo.escolherDestinoMidi();
+        if (caminhoMidi == null) {
             return;
         }
-
-        Path destino = seletor.getSelectedFile().toPath();
-        if (!destino.getFileName().toString().toLowerCase(Locale.ROOT).endsWith(".mid")) {
-            destino = destino.resolveSibling(destino.getFileName() + ".mid");
-        }
-
-        if (Files.exists(destino)) {
-            int resposta = JOptionPane.showConfirmDialog(janela, "Substituir o arquivo existente?",
-                    "Exportar MIDI", JOptionPane.YES_NO_OPTION);
-            if (resposta != JOptionPane.YES_OPTION) {
-                return;
-            }
-        }
-
-        Path caminhoMidi = destino;
         definirOcupado(true);
 
         SwingWorker<Void, Void> exportacao = new SwingWorker<>() {
