@@ -3,17 +3,17 @@ import java.util.Arrays;
 
 public class ConfiguracaoMusical {
     public static final int QUANTIDADE_VOZES = 4;
-    public static final int BPM_MINIMO = 10;
-    public static final int BPM_MAXIMO = 300;
+    public static final int BPM_MINIMO = Bpm.MINIMO;
+    public static final int BPM_MAXIMO = Bpm.MAXIMO;
 
-    public static final int INSTRUMENTO_MINIMO = 0;
-    public static final int INSTRUMENTO_MAXIMO = 127;
+    public static final int INSTRUMENTO_MINIMO = Instrumento.MINIMO;
+    public static final int INSTRUMENTO_MAXIMO = Instrumento.MAXIMO;
 
-    public static final int VOLUME_MINIMO = 0;
-    public static final int VOLUME_MAXIMO = 127;
+    public static final int VOLUME_MINIMO = Volume.MINIMO;
+    public static final int VOLUME_MAXIMO = Volume.MAXIMO;
 
-    public static final int OITAVA_MINIMA = 0;
-    public static final int OITAVA_MAXIMA = 9;
+    public static final int OITAVA_MINIMA = Oitava.MINIMO;
+    public static final int OITAVA_MAXIMA = Oitava.MAXIMO;
 
     private final Bpm bpm;
     private final Instrumento[] instrumentos;
