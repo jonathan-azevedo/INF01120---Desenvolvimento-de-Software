@@ -1,5 +1,6 @@
 package geradormusical.Ui;
 
+
 import geradormusical.modelo.CatalogoInstrumentos;
 import geradormusical.modelo.ConfiguracaoMusical;
 import java.awt.BorderLayout;
@@ -17,6 +18,10 @@ import javax.swing.JPanel;
 import javax.swing.JSpinner;
 import javax.swing.JTextField;
 import javax.swing.SpinnerNumberModel;
+import geradormusical.modelo.Bpm;
+import geradormusical.modelo.Instrumento;
+import geradormusical.modelo.Oitava;
+import geradormusical.modelo.Volume;
 
 final class PainelConfiguracao extends JPanel {
     private final CatalogoInstrumentos catalogo = new CatalogoInstrumentos();
@@ -152,7 +157,18 @@ final class PainelConfiguracao extends JPanel {
         spinnerVolume.commitEdit();
         spinnerOitava.commitEdit();
 
-        return new ConfiguracaoMusical(
-                ((Number) spinnerBpm.getValue()).intValue(), instrumentos, oitavas, volumes);
+        Instrumento[] instrumentosConfigurados = new Instrumento[instrumentos.length];
+        Oitava[] oitavasConfiguradas = new Oitava[oitavas.length];
+        Volume[] volumesConfigurados = new Volume[volumes.length];
+
+        for (int i = 0; i < instrumentos.length; i++) {
+         instrumentosConfigurados[i] = new Instrumento(instrumentos[i]);
+         oitavasConfiguradas[i] = new Oitava(oitavas[i]);
+         volumesConfigurados[i] = new Volume(volumes[i]);
+        }
+
+        Bpm bpm = new Bpm(((Number) spinnerBpm.getValue()).intValue());
+
+        return new ConfiguracaoMusical(bpm, instrumentosConfigurados, oitavasConfiguradas, volumesConfigurados);
     }
 }
