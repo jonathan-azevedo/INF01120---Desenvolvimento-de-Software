@@ -1,8 +1,13 @@
 package geradormusical.interpretacao;
 
+import geradormusical.modelo.Bpm;
 import geradormusical.modelo.ConfiguracaoMusical;
 import geradormusical.modelo.EventoMusical;
 import geradormusical.modelo.Musica;
+import geradormusical.modelo.Oitava;
+import geradormusical.modelo.Volume;
+import geradormusical.modelo.Instrumento;
+
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -26,8 +31,11 @@ class InterpretadorTextoTest {
 
     @Test
     void deveAplicarAConfiguracaoInformadaAsQuatroVozes() {
-        ConfiguracaoMusical personalizada = new ConfiguracaoMusical(90,
-                new int[]{1, 2, 3, 4}, new int[]{3, 4, 5, 6}, new int[]{10, 20, 30, 40});
+        ConfiguracaoMusical personalizada = new ConfiguracaoMusical(
+        new Bpm(90),
+        new Instrumento[]{new Instrumento(1),new Instrumento(2),new Instrumento(3),new Instrumento(4)},
+        new Oitava[]{new Oitava(3), new Oitava(4), new Oitava(5), new Oitava(6)},
+        new Volume[]{new Volume(10), new Volume(20), new Volume(30), new Volume(40)});
         Musica musica = interpretador.interpretar("C:3\nC:3\nC:3\nC:3", personalizada);
 
         assertEquals(90, musica.getBPM());

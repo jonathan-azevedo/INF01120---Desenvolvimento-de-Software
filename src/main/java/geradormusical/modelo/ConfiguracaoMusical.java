@@ -1,4 +1,5 @@
 package geradormusical.modelo;
+import java.util.Arrays;
 
 public class ConfiguracaoMusical {
     public static final int QUANTIDADE_VOZES = 4;
@@ -14,66 +15,94 @@ public class ConfiguracaoMusical {
     public static final int OITAVA_MINIMA = 0;
     public static final int OITAVA_MAXIMA = 9;
 
-    private final int bpm;
-    private final int[] instrumentos;
-    private final int[] oitavas;
-    private final int[] volumes;
+    private final Bpm bpm;
+    private final Instrumento[] instrumentos;
+    private final Oitava[] oitavas;
+    private final Volume[] volumes;
 
-    public ConfiguracaoMusical(int bpm, int[] instrumentos, int[] oitavas, int[] volumes) {
-        validarIntervalo("Bpm", bpm, BPM_MINIMO, BPM_MAXIMO);
+    public ConfiguracaoMusical(Bpm bpm, Instrumento[] instrumentos, Oitava[] oitavas,  Volume[] volumes) {
+       if (bpm == null) {
+        throw new IllegalArgumentException("Informe o Bpm.");
+       }
+
         this.bpm = bpm;
-        this.instrumentos = validarVetor("Instrumento", instrumentos, INSTRUMENTO_MINIMO, INSTRUMENTO_MAXIMO);
-        this.oitavas = validarVetor("Oitava", oitavas, OITAVA_MINIMA, OITAVA_MAXIMA);
-        this.volumes = validarVetor("Volume", volumes, VOLUME_MINIMO, VOLUME_MAXIMO);
+        this.instrumentos = validarInstrumentos(instrumentos);
+        this.oitavas = validarOitavas(oitavas);
+        this.volumes = validarVolumes(volumes);
     }
 
      public static ConfiguracaoMusical configuracaoPadrao(){
-        int bpm = 120;
-        int[] instrumentos = {6, 20, 0, 70}; //Cravo, orgão, piano, fagote
-        int[] oitavas = {6, 5, 4, 3};
-        int[]  volumes = {100, 80, 60, 40};
+        Bpm bpm = new Bpm(120);
+        Instrumento[] instrumentos = {new Instrumento(6), new Instrumento(20), new Instrumento(0), new Instrumento(70)};
+        Oitava[] oitavas = {new Oitava(6), new Oitava(5), new Oitava(4), new Oitava(3)};
+        Volume[] volumes = { new Volume(100), new Volume(80), new Volume(60), new Volume(40)};
 
         return new ConfiguracaoMusical(bpm, instrumentos, oitavas, volumes);
      }
 
      public int getBpm() {
-        return bpm;
+        return bpm.getValor_Bpm();
      }
 
      public int getInstrumento(int voz){
         validarVoz(voz);
-        return instrumentos[voz];
+        return instrumentos[voz].getValor_Instrumento();
      }
 
      public int getOitava(int voz){
         validarVoz(voz);
-        return oitavas[voz];
+        return oitavas[voz].getValor_Oitava();
      }
 
      public int getVolume(int voz){
         validarVoz(voz);
-        return volumes[voz];
+        return volumes[voz].getValor();
      }
 
+     private static Instrumento[] validarInstrumentos(Instrumento[] instrumentos){
+        if(instrumentos== null || instrumentos.length != QUANTIDADE_VOZES){
+            throw new IllegalArgumentException("Informe quatro instrumentos.");
+        }
+        for (int i = 0; i < instrumentos.length; i++){
+            if(instrumentos[i] == null){
+              throw new IllegalArgumentException("cada voz deve ter seu instrumento");  
+            }
+        }
+        return Arrays.copyOf(instrumentos, instrumentos.length);
+    } 
+
+    private static Oitava[] validarOitavas(Oitava[] oitavas){
+        if(oitavas == null || oitavas.length != QUANTIDADE_VOZES){
+            throw new IllegalArgumentException("Informe quatro oitavas.");
+        }
+        for (int i = 0; i < oitavas.length; i++){
+            if(oitavas[i] == null){
+              throw new IllegalArgumentException("cada voz deve ter sua oitava");  
+            }
+        }
+        return Arrays.copyOf(oitavas, oitavas.length);
+    }
+
+
+    private static Volume[] validarVolumes(Volume[] volumes){
+        if(volumes == null || volumes.length != QUANTIDADE_VOZES){
+            throw new IllegalArgumentException("Informe quatro volumes.");
+        }
+        for (int i = 0; i < volumes.length; i++){
+            if(volumes[i] == null){
+              throw new IllegalArgumentException("cada voz deve ter seu volume");  
+            }
+        }
+        return Arrays.copyOf(volumes, volumes.length);
+    }
+     
     private static void validarVoz(int voz) {
         validarIntervalo("Voz", voz, 0, QUANTIDADE_VOZES - 1);
     }
 
     public static void validarIntervalo(String nome, int valor, int minimo, int maximo) {
         if (valor < minimo || valor > maximo) {
-            throw new IllegalArgumentException(nome + " deve estar entre " + minimo + " e " + maximo + ". Recebido: " + valor + "."
-            );
+            throw new IllegalArgumentException(nome + " deve estar entre " + minimo + " e " + maximo + ". Recebido: " + valor + ".");
         }
-    }
-
-    private static int[] validarVetor(String nome, int[] vetor, int minimo, int maximo) {
-        if (vetor == null || vetor.length != QUANTIDADE_VOZES) {
-            throw new IllegalArgumentException(nome + " deve ter exatamente quatro valores.");
-        }
-        int[] copia = vetor.clone();
-        for(int i : copia) {
-            validarIntervalo(nome, i, minimo, maximo);
-        }
-        return copia;
     }
 }
